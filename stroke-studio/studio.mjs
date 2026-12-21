@@ -1,10 +1,58 @@
 import { cancel, clear, finish, fromRect, move, newSheet, path, start, step, undo } from './model.mjs';
+import { TRACES, RADIUS, traceProgress } from './practice.mjs';
 const get = (id) => document.getElementById(id);
 const el = (tag) => document.createElementNS('http://www.w3.org/2000/svg', tag);
 const pad = get('drawing'), paper = get('paper'), ink = get('ink'), draft = get('draft'), cursor = get('cursor');
 const tally = get('tally'), undoButton = get('undo'), reset = get('reset'), feedback = get('feedback');
 const camera = get('camera'), cameraButton = get('camera-toggle'), cameraStatus = get('camera-status');
-let sheet = newSheet(), pointerId = null, keyboard = false, preview = null, requestId = 0, pending = false;
+let active = 'pier', freeSheet = newSheet(), priorStatus = '';
+let sheet = exerciseSheet(), pointerId = null, keyboard = false, preview = null, requestId = 0, pending = false;
+function exerciseSheet() {
+  const [x,y]=TRACES[active].points[0];
+  return { ...newSheet(), cursor:{x,y} };
+}
+function drawReference() {
+  const ref=get('reference'); ref.replaceChildren();
+  const exercise=TRACES[active];
+  get('practice-notes').hidden=!exercise;
+  if(!exercise) return;
+  get('route-title').textContent=exercise.label;
+  get('route-prompt').textContent=exercise.prompt;
+  const track=el('path');
+  track.setAttribute('d',path(exercise.points.map(([x,y])=>({x,y}))));
+  track.setAttribute('class','route-track');
+  ref.append(track);
+  for(const [i,[x,y]] of exercise.points.entries()) {
+    const g=el('g'), ring=el('circle'), label=el('text');
+    ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r',RADIUS);
+    label.setAttribute('x',x);label.setAttribute('y',y+6);label.textContent=String(i+1);
+    g.append(ring,label); ref.append(g);
+  }
+}
+function drawProgress() {
+  const route=TRACES[active]?.points;
+  if(!route) return;
+  const latest=sheet.draft ?? sheet.strokes.at(-1) ?? [];
+  const count=traceProgress(latest,route);
+  for(const [i,ring] of [...get('reference').children].slice(1).entries()) {
+    ring.setAttribute('class',i<count?'gate reached':i===count?'gate next':'gate');
+  }
+  const updated=count===route.length && !sheet.draft ? 'Route complete. All '+route.length+' checkpoints reached.' :
+    count+' of '+route.length+' checkpoints. '+(count===route.length?'Lift or press Enter to finish.':'Next: ring '+(count+1)+'.');
+  if(updated!==priorStatus) { get('route-progress').textContent=updated; priorStatus=updated; }
+}
+for(const id of ['free',...Object.keys(TRACES)]) get(id).addEventListener('click',()=>{
+  if(active===id) return;
+  endPointer();
+  if(active==='free') freeSheet=cancel(sheet);
+  active=id;
+  for(const mode of ['free',...Object.keys(TRACES)]) get(mode).setAttribute('aria-pressed',String(mode===active));
+  priorStatus=''; drawReference();set(active==='free'?freeSheet:exerciseSheet(),active==='free'?'Free sheet restored.':'Fresh trace loaded.');
+});
+get('again').addEventListener('click',()=>{
+  if(active==='free') return;
+  endPointer(); set(exerciseSheet(),'Practice trace reset.');
+});
 function mark(points) {
   if (points.length === 1) {
     const dot = el('circle');
@@ -18,6 +66,7 @@ function mark(points) {
   return line;
 }
 function render(previous) {
+  drawProgress();
   if (!previous || previous.strokes !== sheet.strokes) ink.replaceChildren(...sheet.strokes.map(mark));
   if (!previous || previous.draft !== sheet.draft) draft.replaceChildren(...(sheet.draft ? [mark(sheet.draft)] : []));
   cursor.toggleAttribute('hidden', !keyboard || document.activeElement !== pad);
@@ -141,4 +190,5 @@ cameraButton.addEventListener('click', async () => {
   }
 });
 window.addEventListener('pagehide', () => stopCamera());
+drawReference();
 render();

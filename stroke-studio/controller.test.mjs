@@ -8,13 +8,14 @@ class Element {
   setAttribute(key, value) { this.attributes.set(key, String(value)); }
   toggleAttribute(key, on) { if (on) this.attributes.set(key, ''); else this.attributes.delete(key); }
   replaceChildren(...items) { this.children = items; }
+  append(...items) { this.children.push(...items); }
 }
 const elements = new Map();
 const element = (id) => {
   if (!elements.has(id)) elements.set(id, new Element());
   return elements.get(id);
 };
-globalThis.document = { getElementById: element, querySelector: element, createElementNS: element };
+globalThis.document = { getElementById: element, querySelector: element, createElementNS: () => new Element() };
 globalThis.window = new Element();
 let request;
 Object.defineProperty(globalThis, 'navigator', { configurable:true, value: { mediaDevices: {
@@ -23,6 +24,7 @@ Object.defineProperty(globalThis, 'navigator', { configurable:true, value: { med
 await import('./studio.mjs');
 
 test('keyboard event wiring produces inspectable ink and shortcut undoes it', () => {
+  element('free').dispatch('click');
   const pad = element('drawing');
   document.activeElement = pad;
   pad.dispatch('focus');
