@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Stroke Studio · Air Draw</title><link rel="stylesheet" href="studio.css"><script type="module" src="studio.mjs"></script></head>
+<body><main class="bench">
+<header class="entry"><p class="serial">AIR DRAW / INPUT BENCH</p><h1>Stroke Studio</h1><p>Lay down a single continuous line. Lift to finish, or undo and try again.</p></header>
+<section class="board" aria-label="Drawing studio">
+<div class="stage"><video aria-hidden="true" id="camera" autoplay playsinline muted hidden></video>
+<svg id="paper" viewBox="0 0 960 540" role="img" aria-label="Your drawing" aria-hidden="true"><g id="ink"></g><g id="draft"></g><circle id="cursor" r="9" cx="480" cy="270" hidden/></svg>
+<button type="button" id="drawing" class="pad" aria-label="Drawing surface" aria-describedby="controls"></button>
+<span class="fid left" aria-hidden="true"></span><span class="fid right" aria-hidden="true"></span>
+<span class="coordinates" id="coordinates" aria-hidden="true">480 : 270</span>
+</div>
+<aside class="tools" aria-label="Drawing options">
+<div><p class="serial">01 / STROKES</p><output id="tally">0 strokes</output>
+<div class="row"><button id="undo" type="button" disabled>Undo stroke</button><button id="reset" type="button" disabled>Clear all</button></div></div>
+<div><p class="serial">02 / CAMERA</p><p id="camera-status" role="status">Off. You can draw without it.</p><button id="camera-toggle" type="button">Start camera preview</button><p class="caption">Optional mirror only. No hand tracking, recording, or upload in this browser demo.</p></div>
+</aside></section>
+<p id="controls"><strong>Touch or mouse:</strong> press, drag, lift. <strong>Keyboard:</strong> focus the canvas; use arrows to move, Space or Enter to start and finish, Escape to cancel, and Ctrl/⌘+Z to undo.</p>
+<p role="status" id="feedback"></p>
+</main></body></html>
