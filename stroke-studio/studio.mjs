@@ -110,10 +110,12 @@ pad.addEventListener('pointerup', (e) => {
   endPointer();
   set(finish(move(sheet, getPoint(e))), 'Stroke saved.');
 });
-const abortPointer = (e) => {
-  if (pointerId !== e.pointerId) return;
+function discardDraft() {
   endPointer();
-  set(cancel(sheet), 'Unfinished stroke discarded.');
+  if (sheet.draft) set(cancel(sheet), 'Unfinished stroke discarded.');
+}
+const abortPointer = (e) => {
+  if (pointerId === e.pointerId) discardDraft();
 };
 pad.addEventListener('pointercancel', abortPointer);
 pad.addEventListener('lostpointercapture', abortPointer);
@@ -189,6 +191,10 @@ cameraButton.addEventListener('click', async () => {
       : 'No camera preview available. Drawing still works.');
   }
 });
-window.addEventListener('pagehide', () => stopCamera());
+window.addEventListener('blur', discardDraft);
+window.addEventListener('pagehide', () => {
+  discardDraft();
+  stopCamera();
+});
 drawReference();
 render();
