@@ -1,6 +1,5 @@
 import importlib.util
 from pathlib import Path
-import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
