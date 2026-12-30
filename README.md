@@ -36,4 +36,4 @@ python -m unittest discover -s tests -v
 node --test stroke-studio/*.test.mjs
 ```
 
-The synthetic demo and controller tests verify gestures, drawing/export, resource cleanup and input behavior. Real hand recognition, physical camera compatibility and real-time performance remain unverified.
+The synthetic demo and controller tests verify gestures, drawing/export, resource cleanup and input behavior. A separate regression runs the actual pinned MediaPipe model through the CLI on twelve generated blank video frames and checks that no magenta drawing appears. That is a negative-control runtime test, not recognition accuracy. Real hand recognition, physical camera compatibility and real-time performance remain unverified.
